@@ -45,7 +45,7 @@
                     </el-col>
                 </el-row>
             </el-tab-pane>
-            <el-tab-pane label="SSH" v-loading="sshLoading">
+            <el-tab-pane label="SSH" v-if="false" v-loading="sshLoading">
                 <el-row :gutter="20">
                     <el-col :span="16">
                         <el-form ref="form" label-width="180px">
@@ -61,7 +61,7 @@
                     </el-col>
                 </el-row>
             </el-tab-pane>
-            <el-tab-pane label="口令配置" v-loading="passLoading">
+            <el-tab-pane label="口令配置" v-if="false" v-loading="passLoading">
                 <el-row :gutter="20">
                     <el-col :span="16">
                         <el-form ref="form" label-width="180px">

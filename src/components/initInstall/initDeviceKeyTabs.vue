@@ -3,9 +3,9 @@
         <el-row :gutter="20">
             <el-col :span="16" style="width:100%">
                 <div style="margin-top:20px;margin-bottom:20px">
-                    <el-button style="margin-left:10px;width:8%" type="primary" @click="addKey('1')" size="mini">生成设备密钥</el-button>
+                    <el-button style="margin-left:10px;width:8%" type="primary" @click="addKey('1')" size="mini">生成设备签名密钥</el-button>
                 </div>
-                <initKeyList @keyAllNum="keyAllNum" :key="Refresh" :isInit='isInit'></initKeyList>
+                <initKeyList ref="keyList" @keyAllNum="keyAllNum" :isInit="isInit"></initKeyList>
             </el-col>
         </el-row>
 
@@ -42,9 +42,7 @@
     </div>
 </template>
 <script>
-import { number } from "echarts"
 import initKeyList from "./initDeviceKeyList.vue"
-import $ from "jquery"
 export default {
     components: {
         initKeyList
@@ -71,7 +69,7 @@ export default {
             dialogWidth: "30%",
             form: {
                 uiKeyIndex: 1,
-                type: "devAll",
+                type: "devSig",
                 pucPIN: "",
                 surePucPIN: ""
             },
@@ -103,15 +101,18 @@ export default {
             this.$emit("keyAllNum", val)
         },
         // 点击生成密钥
-        addKey(type) {
-            let num = 0
-            this.keyName = "生成设备密钥对"
+        addKey() {
+            this.keyName = "生成设备签名密钥"
             this.dialogVisible = true
         },
         // 生成密钥
         addDevKey(formName) {
             this.$refs[formName].validate((valid) => {
                 if (!valid) return
+                if (this.form.pucPIN != this.form.surePucPIN) {
+                    this.$message.error("两次输入的私钥访问控制码不一致")
+                    return
+                }
                 let url
                 if (this.isInit == true) {
                     url = this.$url.HSMInitGenerateDevKey
@@ -119,17 +120,33 @@ export default {
                     url = this.$url.GenerateDevKey
                 }
                 this.loading = true
-                this.$commonJs
-                    .getMethodData(url, "POST", this.form)
+                this.$http({
+                    url: url,
+                    method: "POST",
+                    params: this.form,
+                    timeout: 60000
+                })
                     .then((res) => {
-                        this.loading = false
-                        this.resetFields()
                         if (res.data.code == 100000) {
-                            this.$message.success("生成设备密钥成功")
-                            this.Refresh = new Date().getTime()
+                            this.resetFields()
+                            this.$message.success("生成设备签名密钥成功")
+                            if (this.$refs.keyList) {
+                                this.$refs.keyList.getKeyState()
+                            }
                         } else if (res.data.code != 800000) {
                             this.$message.error(res.data.msg)
                         }
+                    })
+                    .catch((error) => {
+                        const isTimeout = error && error.code == "ECONNABORTED"
+                        this.$message.error(
+                            isTimeout
+                                ? "生成设备签名密钥超时，请检查密码设备连接后重试"
+                                : "生成设备签名密钥请求失败，请稍后重试"
+                        )
+                    })
+                    .finally(() => {
+                        this.loading = false
                     })
             })
         },

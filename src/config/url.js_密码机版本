@@ -256,6 +256,11 @@ export default {
   HSMInitGetKeyStateByDevType: URL + "hsm/init/getKeyStateByDevType", // 获取dev密钥状态
   HSMInitGetListByCertType: URL + "hsm/init/getListByCertType", // 通过类型查询证书列表
   HSMInitGenerateDevKey: URL + "hsm/init/generateDevKeyPair_ECC", // 生成设备密钥
+  HSMInitDevEncKeyRequest: URL + "hsm/init/devEncKeyRequest", // 设备加密密钥请求
+  HSMInitDevEncKeyImport: URL + "hsm/init/devEncKeyImport", // 导入设备加密密钥
+  HSMInitDeviceCertRequest: URL + "hsm/init/deviceCertRequest", // 设备PKCS#10证书申请
+  HSMInitImportDevice: URL + "hsm/init/importDevice", // 同时导入设备签名证书和加密证书
+  HSMInitImportRoot: URL + "hsm/init/importRoot", // 导入根证书
   HSMInitSignIssueRoot: URL + "hsm/init/signIssueRoot", // 生成自签根证书
   HSMInitSignIssueDevice: URL + "hsm/init/signIssueDevice", // 生成设备证书
   HSMInitExportDeviceCert: URL + "hsm/init/exportDeviceCert", // 下载设备证书

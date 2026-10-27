@@ -8,18 +8,18 @@
             </div>
             <div style="margin-bottom:30px" v-if="isShow == 1">
                 <div class="isSuccess"><i class="el-icon-circle-check" style="color:#67C23A;font-size:20px;margin-right:10px"></i>全部检测通过</div>
+                <div class="isSuccess"><i class="el-icon-circle-check" style="color:#67C23A;font-size:20px;margin-right:10px"></i>关键部件自检成功</div>
                 <div class="isSuccess"><i class="el-icon-circle-check" style="color:#67C23A;font-size:20px;margin-right:10px"></i>随机数自检成功</div>
                 <div class="isSuccess"><i class="el-icon-circle-check" style="color:#67C23A;font-size:20px;margin-right:10px"></i>密码算法自检成功</div>
-                <!-- <div class="isSuccess"><i class="el-icon-circle-check" style="color:#67C23A;font-size:20px;margin-right:10px"></i>密钥完整性自检成功</div> -->
-                <div class="isSuccess"><i class="el-icon-circle-check" style="color:#67C23A;font-size:20px;margin-right:10px"></i>数据完整性自检成功</div>
+                <div class="isSuccess"><i class="el-icon-circle-check" style="color:#67C23A;font-size:20px;margin-right:10px"></i>密钥和数据完整性自检成功</div>
                 <div class="isSuccess"><i class="el-icon-circle-check" style="color:#67C23A;font-size:20px;margin-right:10px"></i>软固件完整性自检成功</div>
             </div>
             <div style="margin-bottom:30px" v-if="isShow == 2">
                 <div class="isSuccess1"><i class="el-icon-circle-close" style="color:#F56C6C;font-size:20px;margin-right:10px"></i>全部检测未通过</div>
+                <div class="isSuccess1"><i class="el-icon-circle-close" style="color:#F56C6C;font-size:20px;margin-right:10px"></i>关键部件自检失败</div>
                 <div class="isSuccess1"><i class="el-icon-circle-close" style="color:#F56C6C;font-size:20px;margin-right:10px"></i>随机数自检失败</div>
                 <div class="isSuccess1"><i class="el-icon-circle-close" style="color:#F56C6C;font-size:20px;margin-right:10px"></i>密码算法自检失败</div>
-                <!-- <div class="isSuccess"><i class="el-icon-circle-check" style="color:#67C23A;font-size:20px;margin-right:10px"></i>密钥完整性自检成功</div> -->
-                <div class="isSuccess1"><i class="el-icon-circle-close" style="color:#F56C6C;font-size:20px;margin-right:10px"></i>数据完整性自检失败</div>
+                <div class="isSuccess1"><i class="el-icon-circle-close" style="color:#F56C6C;font-size:20px;margin-right:10px"></i>密钥和数据完整性自检失败</div>
                 <div class="isSuccess1"><i class="el-icon-circle-close" style="color:#F56C6C;font-size:20px;margin-right:10px"></i>软固件完整性自检失败</div>
             </div>
         </el-card>
@@ -68,7 +68,7 @@ export default {
 .isSuccess {
     padding-left: 50px;
     margin-top: 10px;
-    width: 300px;
+    width: 380px;
     height: 50px;
     line-height: 50px;
     color: #67c23a;
@@ -77,7 +77,7 @@ export default {
 .isSuccess1 {
     padding-left: 50px;
     margin-top: 10px;
-    width: 300px;
+    width: 380px;
     height: 50px;
     line-height: 50px;
     color: #f56c6c;

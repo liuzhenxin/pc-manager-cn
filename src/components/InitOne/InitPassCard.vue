@@ -24,7 +24,7 @@
                     </el-tab-pane>
                     <el-tab-pane label="设备密钥" name="makeKey" :disabled="tabDisabled[1]">
                         <div class="boxStyle" style="color:#E6A23C;background:#fff; margin-top:10px;">
-                            该操作可以为已初始化的密码设备生成密钥信息</div>
+                            生成设备签名密钥对；加密密钥由CA产生，在设备证书步骤随双证书导入。</div>
                         <initKeyTabs :key="Refresh" @keyAllNum="keyAllNum" :isInit="true" v-if="keyComponent == true">
                         </initKeyTabs>
                         <div style="margin-bottom:10px;margin-top:10px">
@@ -34,7 +34,7 @@
                     </el-tab-pane>
                     <el-tab-pane label="根证书" name="rootCert" :disabled="tabDisabled[2]">
                         <div class="boxStyle" style="color:#E6A23C;background:#fff; margin-top:10px;">
-                            该操作可以为已初始化的密码设备生成根证书</div>
+                            该操作可以为已初始化的密码设备导入根证书</div>
                         <initDeviceCert :certType="1" @certAllNum="certAllNum" :key="Refresh"
                             v-if="rootCertComponent == true"></initDeviceCert>
                         <div style="margin-bottom:10px;margin-top:10px">
@@ -46,7 +46,7 @@
                     </el-tab-pane>
                     <el-tab-pane label="设备证书" name="deviceCert" :disabled="tabDisabled[3]">
                         <div class="boxStyle" style="color:#E6A23C;background:#fff; margin-top:10px;">
-                            该操作可以为已初始化的密码设备生成设备证书</div>
+                            下载设备证书申请 → 提交CA签发双证书 → 导入签名证书、加密证书及加密私钥。</div>
                         <initDeviceCert :certType="2" @certAllNum="certAllNum" :key="Refresh"
                             v-if="deviceCertComponent == true"></initDeviceCert>
                         <div style="margin-bottom:10px;margin-top:10px">
@@ -488,6 +488,7 @@ export default {
                     )
                     .then((res) => {
                         if (res.data.code == 100000) {
+                            window.localStorage.removeItem("initDeviceEncKeyImportedIndexes")
                             this.$alert("设备初始化成功", "提示", {
                                 confirmButtonText: "确定",
                                 type: "success"
