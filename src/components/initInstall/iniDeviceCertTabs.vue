@@ -169,12 +169,24 @@ export default {
             }
             this.requestLoading = true
             try {
-                const res = await this.$commonJs.getMethodData(this.$url.HSMInitDeviceCertRequest, "POST", { subject: this.requestSubject })
+                const res = await this.$http.post(this.$url.HSMInitDeviceCertRequest, null, {
+                    params: { subject: this.requestSubject },
+                    timeout: 30000,
+                    headers: { Authorization: window.sessionStorage.getItem("Authorization") || "" }
+                })
                 if (res.data.code != 100000) { this.$message.error(res.data.msg || "生成证书申请失败"); return }
                 this.downloadText(res.data.data, "device-sign.csr")
                 this.requestVisible = false
                 this.$message.success("签名证书申请已下载，请将此CSR提交CA签发双证书")
-            } catch (error) { this.$message.error("生成证书申请失败，请检查设备签名密钥状态") }
+            } catch (error) {
+                if (error.code === "ECONNABORTED") {
+                    this.$message.error("生成证书申请超时，请稍后重试")
+                } else if (error.response && error.response.status === 404) {
+                    this.$message.error("证书申请服务不可用，请联系管理员")
+                } else {
+                    this.$message.error("生成证书申请失败，请检查设备签名密钥状态")
+                }
+            }
             finally { this.requestLoading = false }
         },
         chooseEncryptionKey(event) {

@@ -67,7 +67,7 @@
                         <div style="margin-top:20px">
                             <el-button style="margin-left:10px;width:5%" type="primary" @click="userAdd('管理')"
                                 size="mini">注<span style="margin-left:7px">册</span></el-button>
-                            <el-button style="margin-left:10px;width:5%" type="primary" @click="userLogin('管理')"
+                            <el-button style="margin-left:10px;width:5%" type="info" disabled @click="userLogin('管理')"
                                 size="mini">登<span style="margin-left:7px">录</span></el-button>
                         </div>
                         <initUser :isInit='true' @loginAllNum="loginAllNum" @registeAllNum="registeAllNum"
@@ -89,7 +89,7 @@
                         <div style="margin-top:20px">
                             <el-button style="margin-left:10px;width:5%" type="primary" @click="userAdd('操作')"
                                 size="mini">注<span style="margin-left:7px">册</span></el-button>
-                            <el-button style="margin-left:10px;width:5%" type="primary" @click="userLogin('操作')"
+                            <el-button style="margin-left:10px;width:5%" type="info" disabled @click="userLogin('操作')"
                                 size="mini">登<span style="margin-left:7px">录</span></el-button>
                         </div>
                         <initUser :isInit='true' @loginAllNum="loginAllNum" v-if="operComponent == true" :key="Refresh"

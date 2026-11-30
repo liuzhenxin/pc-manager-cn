@@ -28,18 +28,14 @@
                 </el-tab-pane>
                 <el-tab-pane label="设备证书" name="2">
                     <el-row :gutter="20">
-                        <el-col :span="16" style="width:100%">
-                            <div style="margin-top:0px;margin-bottom:0px">
-                                <div class="divBorderStyle" style="width:100%;float:left">
-                                    <deviceCert :key="Refresh" :cerType="2" @formMakeTemp2="formMakeTemp2"></deviceCert>
-                                </div>
-                                <!-- <div class="divBorderStyle" style="width:49.2%;float:right">
-                                    <deviceCert :key="Refresh" :cerType="3" @formMakeTemp2="formMakeTemp2"></deviceCert>
-                                </div> -->
+                        <el-col :xs="24" :lg="12">
+                            <div class="divBorderStyle device-cert-panel">
+                                <deviceCert :key="Refresh" :cerType="2"></deviceCert>
                             </div>
-                            <div style="margin-bottom: 50px;text-align: center" v-show="formMakeRes2 == null">
-                                <img style="width: 300px; margin-top: 50px" src="../../../public/img/noList.jpg" />
-                                <p style="font-size: 14px; margin: 0; line-height: 30px"></p>
+                        </el-col>
+                        <el-col :xs="24" :lg="12">
+                            <div class="divBorderStyle device-cert-panel">
+                                <deviceCert :key="Refresh" :cerType="3"></deviceCert>
                             </div>
                         </el-col>
                     </el-row>
@@ -166,7 +162,6 @@ export default {
                 ]
             },
             formMakeRes1: {},
-            formMakeRes2: {},
             activeName: "1", //1 根证书 2 设备证书
             deviceCertDialogVisible: false,
             Refresh: ""
@@ -192,9 +187,6 @@ export default {
         },
         formMakeTemp1(val) {
             this.formMakeRes1 = val
-        },
-        formMakeTemp2(val) {
-            this.formMakeRes2 = val
         },
         // 新增
         jumpToInsert() {
@@ -273,6 +265,10 @@ export default {
 
 .divBorderStyle {
     border: 0.5px solid lightgray;
+}
+
+.device-cert-panel {
+    margin-bottom: 16px;
 }
 
 .inputwid {

@@ -158,25 +158,32 @@
             </el-form>
 
         </el-card>
-        <el-dialog title="审计" :visible.sync="ShenJiDialogVisible" width="55%">
-            <el-card class="intanle">
+        <el-dialog title="审计" :visible.sync="ShenJiDialogVisible" width="55%" :before-close="closeAudit">
+            <el-card class="intanle" v-loading="certificateLoading">
                 <el-form ref="form1" :model="formCRL" :rules="rules" label-position="right" label-width="21%" style="margin-bottom:20px">
                     <el-row :gutter="20">
+                        <el-col :span="12" :offset="6" v-if="certificates.length > 1">
+                            <el-form-item label="审计证书:" label-width="21%">
+                                <el-select style="width:75%" v-model="selectedCertificate" placeholder="请选择审计管理员证书" :disabled="auditSubmitting">
+                                    <el-option v-for="subject in certificates" :key="subject" :label="subject" :value="subject"></el-option>
+                                </el-select>
+                            </el-form-item>
+                        </el-col>
                         <el-col :span="12" :offset="6">
                             <el-form-item label="PIN" label-width="21%" prop="PINStr">
-                                <el-input style="width:75%" v-model="formCRL.PINStr" placeholder="请输入口令" prefix-icon="el-icon-lock" type="password">
+                                <el-input style="width:75%" v-model="formCRL.PINStr" placeholder="请输入口令" prefix-icon="el-icon-lock" type="password" :disabled="auditSubmitting">
                                 </el-input>
                             </el-form-item>
                         </el-col>
                         <el-col :span="12" :offset="6">
                             <el-form-item label="审批内容:" label-width="21%">
-                                <el-input style="width:75%" type="textarea" class="inputwid" v-model="formCRL.pass_content" placeholder="请输入批注"></el-input>
+                                <el-input style="width:75%" type="textarea" class="inputwid" v-model="formCRL.pass_content" placeholder="请输入批注" :disabled="auditSubmitting"></el-input>
                             </el-form-item>
                         </el-col>
                         <el-col :span="12" :offset="6">
                             <el-form-item label-width="10%" style="margin-top:20px;margin-left:13%;">
-                                <el-button size="mini" @click="onUpdate('1')" type="warning">不通过</el-button>
-                                <el-button size="mini" type="primary" @click="onUpdate('2')" style="margin-bottom:10px">通过</el-button>
+                                <el-button size="mini" @click="onUpdate('1')" type="warning" :disabled="certificateLoading || auditSubmitting">不通过</el-button>
+                                <el-button size="mini" type="primary" @click="onUpdate('2')" :loading="auditSubmitting" :disabled="certificateLoading || auditSubmitting" style="margin-bottom:10px">通过</el-button>
                             </el-form-item>
                         </el-col>
                     </el-row>
@@ -186,7 +193,8 @@
     </div>
 </template>
 <script>
-import { JKunitrust } from "../../assets/js/JKunitrust"
+import { usbKey } from "@/ubsControl/usbKey"
+import iconv from "iconv-lite"
 export default {
     data() {
         return {
@@ -392,14 +400,15 @@ export default {
                     label: "异常"
                 }
             ],
-            id_con_select: [], // 列表菜单
+            certificates: [],
+            selectedCertificate: "",
+            certificateLoading: false,
+            auditSubmitting: false,
             ShenJiDialogVisible: false,
             formCRL: {
                 PINStr: "",
                 pass_content: ""
-            },
-            audit_indata: "",
-            audit_signature: ""
+            }
         }
     },
 
@@ -415,82 +424,48 @@ export default {
                 this.name = "操作日志信息"
             }
         }
-        this.getInit()
-        this.onSuccess()
     },
     methods: {
-        // 初始化
-        getInit() {
-            // debugger;
-            let that = this
-            JKunitrust.oninit(
-                that.onSuccess,
-                function (msg, evt) {
-                    // that.$message.error("初始化失败:" + msg);
-                    console.log(evt)
-                    return true
-                },
-                function () {
-                    //   that.$message.success("连接断开");
-                    that.$message.success("连接断开")
-                }
-            )
-        },
-
-        onSuccess() {
-            let that = this
-            JKunitrust.listenHotplug(function (data) {
-                console.log(data, "data")
-                if (data.ret != 0) {
-                    return data
-                }
-                if (data.param.type == 1) {
-                    console.log("设备插入")
-                    that.$message.success("设备插入")
-                }
-                if (data.param.type == 2) {
-                    console.log("设备拔出")
-                    that.$message.success("设备拔出")
-                }
-            })
-            JKunitrust.SOF_GetVersion(function (data) {
-                if (data.ret != 0) {
-                    that.$message.error("获取版本号失败: " + data.msg)
-                } else {
-                    // this.MiMaVal = "插件控件版本号:" + data.param.version;
-                    // that.doEnumCon();
-                    console.log("枚举成功")
+        callUsbKey(method, ...args) {
+            return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => reject(new Error("本机UKey服务响应超时，请确认服务已启动后重试")), 50000)
+                try {
+                    usbKey[method]((result) => {
+                        clearTimeout(timer)
+                        if (!result || !result.success) {
+                            reject(new Error((result && (result.message || result.msg)) || "无法连接本机UKey服务，请确认服务已启动且UKey已插入"))
+                            return
+                        }
+                        resolve(result.data)
+                    }, ...args)
+                } catch (error) {
+                    clearTimeout(timer)
+                    reject(error)
                 }
             })
         },
-        doEnumCon() {
-            let that = this
-            JKunitrust.SOF_GetUserList(function (data) {
-                if (data.ret != 0) {
-                    alert("枚举容器失败: " + data.msg)
-                    return
+        async readCertificates() {
+            this.certificates = []
+            this.selectedCertificate = ""
+            this.certificateLoading = true
+            try {
+                await this.callUsbKey("Lookup")
+                const subjects = await this.callUsbKey("FindCertificates")
+                this.certificates = Array.isArray(subjects) ? [...new Set(subjects.filter((subject) => typeof subject === "string" && subject))] : []
+                if (!this.certificates.length) {
+                    throw new Error("未读取到UKey证书，请确认审计管理员UKey已插入且已安装对应驱动")
                 }
-                that.id_con_select = data.param.certlist
-                that.doExportSignCert()
-            })
-        },
-        doExportSignCert() {
-            let that = this
-
-            var conname = that.id_con_select[0]
-            if (conname == null || conname == "") {
-                that.$message.error("请在本机插入审计管理员ukey!")
-                return
+                if (this.certificates.length === 1) {
+                    this.selectedCertificate = this.certificates[0]
+                }
+            } finally {
+                this.certificateLoading = false
             }
-
-            JKunitrust.SOF_ExportUserCert(conname, function (data) {
-                if (data.ret != 0) {
-                    alert("导出用户签名证书失败: " + data.msg)
-                    return
-                }
-                console.log("--", data.param.cert)
-                that.audit_indata = data.param.cert
-            })
+        },
+        closeAudit(done) {
+            if (this.auditSubmitting) return
+            this.formCRL.PINStr = ""
+            done()
         },
         // 获取详情
         getOperationDetail() {
@@ -513,92 +488,84 @@ export default {
             this.$router.push("/operationLogList")
             this.ShenJiDialogVisible = false
         },
-        preOnUpdate() {
-            this.doEnumCon()
+        async preOnUpdate() {
+            this.formCRL.PINStr = ""
+            this.formCRL.pass_content = ""
             this.ShenJiDialogVisible = true
+            try {
+                await this.readCertificates()
+            } catch (error) {
+                this.$message.error(error.message)
+            }
         },
-        onUpdate(type) {
-            let that = this
-            var conname1 = that.id_con_select
-            if (conname1 == null || conname1 == "") {
-                that.$message.error("请在本机插入审计管理员ukey!")
+        async onUpdate(type) {
+            if (this.certificateLoading || this.auditSubmitting || this.mode != 3) return
+            if (!this.formCRL.PINStr) {
+                this.$message.error("请输入PIN码")
                 return
             }
-            // 原文
-            var indata =
-                that.form.id +
-                that.form.systems +
-                that.form.service +
-                that.form.modules +
-                that.form.operator_type +
-                that.form.business_type +
-                that.form.title +
-                that.form.method +
-                that.form.request_method +
-                that.form.operator_url +
-                that.form.user_id +
-                that.form.log_content +
-                that.form.operator_param +
-                that.form.result_param +
-                that.form.error_msg
-            console.log("---", indata)
-            JKunitrust.SOF_SignData(
-                conname1[0],
-                indata,
-                that.formCRL.PINStr,
-                function (data) {
-                    if (data.ret != 0) {
-                        that.$message.error("执行失败: " + data.msg)
-                        return
-                    }
-                    that.audit_signature = data.param.signature
-                    let status
-                    if (type == "1") {
-                        status = "12"
-                    } else {
-                        status = "20"
-                    }
-                    let data1 = that.$commonJs.getScreenValue({
-                        id: that.operationId,
-                        status: status,
-                        audit_content: that.formCRL.pass_content,
-                        audit_indata: that.audit_indata,
-                        audit_signature: that.audit_signature
-                    })
-                    if (that.mode == 3) {
-                        that.$commonJs
-                            .getMethodData(
-                                that.$url.GetUpdateOperation,
-                                "POST",
-                                data1
-                            )
-                            .then((res) => {
-                                if (res.data.code == 100000) {
-                                    that.cancel()
-                                } else {
-                                    that.$message.error(res.data.msg)
-                                }
-                            })
-                    }
-                    // JKunitrust.SOF_VerifySignedData(
-                    //     that.audit_indata,
-                    //     indata,
-                    //     that.audit_signature,
-                    //     function (data) {
-                    //         if (data.ret != 0) {
-                    //             that.$message.error("执行失败: " + data.msg)
-                    //             return
-                    //         }
-                    //         debugger
-                    //         console.log(data)
-                    //         that.isCheck = true
-                    //         console.log("jjjss")
-
-                    //         // that.$message.success("验签成功");
-                    //     }
-                    // )
+            if (type !== "1" && type !== "2") return
+            this.auditSubmitting = true
+            let handle
+            try {
+                // 提交时重新读取，避免使用设备拔出前缓存的证书。
+                if (!this.certificates.length) {
+                    await this.readCertificates()
                 }
-            )
+                if (!this.selectedCertificate) {
+                    throw new Error("请选择审计管理员证书")
+                }
+                const subjects = await this.callUsbKey("FindCertificates")
+                if (!Array.isArray(subjects) || !subjects.includes(this.selectedCertificate)) {
+                    throw new Error("所选审计证书已不可用，请重新插入UKey后打开审计窗口")
+                }
+                // 与登录页使用相同的CN筛选方式；同名证书要求先拔出其它UKey。
+                const getCN = (subject) => {
+                    const part = subject.split("/").find((item) => item.startsWith("CN="))
+                    return part ? part.slice(3) : ""
+                }
+                const commonName = getCN(this.selectedCertificate)
+                if (!commonName) throw new Error("审计证书缺少CN，无法选择证书")
+                if (subjects.filter((subject) => getCN(subject) === commonName).length > 1) {
+                    throw new Error("检测到同名证书，请仅保留审计管理员UKey后重试")
+                }
+                handle = await this.callUsbKey("SelectCertificate", iconv.encode(commonName, "utf8").toString("base64"))
+                if (handle == null || handle === "") throw new Error("选择审计证书失败")
+                await this.callUsbKey("CheckPIN", handle, this.formCRL.PINStr)
+                const cert = await this.callUsbKey("ExportCertificate", handle, true)
+                if (!cert) throw new Error("导出审计签名证书失败")
+                // 字段顺序、null文本和GBK编码必须与后端verifySign保持一致。
+                const fields = ["id", "systems", "service", "modules", "operator_type", "business_type", "title", "method", "request_method", "operator_url", "user_id", "log_content", "operator_param", "result_param", "error_msg"]
+                const indata = fields.map((field) => this.form[field] == null ? "null" : String(this.form[field])).join("")
+                const message = iconv.encode(indata, "gbk").toString("base64")
+                const signature = await this.callUsbKey("SignData", handle, message, 3)
+                if (!signature) throw new Error("UKey未返回审计签名")
+                const data = this.$commonJs.getScreenValue({
+                    id: this.operationId,
+                    status: type === "1" ? "12" : "20",
+                    audit_content: this.formCRL.pass_content,
+                    audit_indata: cert,
+                    audit_signature: signature
+                })
+                const res = await this.$commonJs.getMethodData(this.$url.GetUpdateOperation, "POST", data)
+                if (res.data.code == 100000) {
+                    this.cancel()
+                } else {
+                    this.$message.error(res.data.msg)
+                }
+            } catch (error) {
+                this.$message.error(error.message || "审计失败，请重试")
+            } finally {
+                this.formCRL.PINStr = ""
+                if (handle != null && handle !== "") {
+                    try {
+                        await this.callUsbKey("FreeCertificate", handle)
+                    } catch (error) {
+                        // 释放失败不覆盖实际审计结果。
+                    }
+                }
+                this.auditSubmitting = false
+            }
         }
     }
 }

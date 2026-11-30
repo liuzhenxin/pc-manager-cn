@@ -17,6 +17,7 @@
     "esutils": "^2.0.3",
     "file-saver": "^2.0.5",
     "fingerprintjs2": "^2.1.4",
+    "iconv-lite": "^0.4.24",
     "jquery": "^3.6.0",
     "js-md5": "^0.7.3",
     "jszip-utils": "^0.1.0",
