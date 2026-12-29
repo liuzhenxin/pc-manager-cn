@@ -176,6 +176,10 @@ export default {
   //GenerateRsaPair: URL + "hsm/key/generateRsaPair", // 生成RSA
   //GenerateKEKKey: URL + "hsm/key/generateKEKKey", // 生成对称密钥
   GenerateKeyByType: URL + "hsm/key/generateKeyPairByType", // 生成密钥
+  PqcUsage: URL + 'svs/key/pqcUsage',
+  GenerateVendorPqcKey: URL + 'hsm/key/generateVendorPqcKey',
+  PreparePqcDelete: URL + 'hsm/key/preparePqcDelete',
+  ConfirmPqcDelete: URL + 'hsm/key/confirmPqcDelete',
   DelUserKey: URL + "hsm/key/delUserKey", // 删除密钥
   RestoryKey: URL + "hsm/key/restoryKey", // 恢复密钥
   RestoryKeyFile: URL + "hsm/key/restoryKeyFile", // 恢复内部密钥(文件)

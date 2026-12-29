@@ -33,6 +33,7 @@ import EDDSAKeyList from "../components/Keys/EDDSAKeyList.vue"; // EDDSA密钥�
 import ECDSAKeyList from "../components/Keys/ECDSAKeyList.vue"; // ECDSA密钥管理
 import SM9ParentKeyList from "../components/Keys/SM9ParentKeyList.vue"; // SM9主密钥管理
 import SM9ChildKeyList from "../components/Keys/SM9ChildKeyList.vue"; // SM9子密钥管理
+import MLDSAKeyList from '../components/Keys/MLDSAKeyList.vue'
 import DSAKeyList from "../components/Keys/DSAKeyList.vue"; // DSA密钥管理
 import ServiceList from "../components/Keys/ServiceList.vue"; // 服务配置管理
 import keyLogo from "../components/Keys/keyLogo.vue"; // key页面提示
@@ -469,6 +470,15 @@ const router = new Router({
           meta: {
             keepalive: true,
             breadcrumb: ["密钥管理", "ECDSA密钥管理"]
+          }
+        },
+        {
+          name: 'MLDSAKeyList',
+          path: '/MLDSAKeyList',
+          component: MLDSAKeyList,
+          meta: {
+            keepalive: true,
+            breadcrumb: ['密钥管理', '抗量子密钥管理']
           }
         },
         {
