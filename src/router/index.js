@@ -477,7 +477,7 @@ const router = new Router({
           component: MLDSAKeyList,
           meta: {
             keepalive: true,
-            breadcrumb: ["密钥管理", "ML-DSA密钥管理"]
+            breadcrumb: ["密钥管理", "抗量子密钥管理"]
           }
         },
         {
